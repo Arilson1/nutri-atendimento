@@ -25,8 +25,10 @@ export default function Login() {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={submit} className="card w-full max-w-sm border-t-4 border-t-brand">
-        <h1 className="text-xl font-bold text-brand">Nutri Atendimento</h1>
+      <form onSubmit={submit} className="card w-full max-w-sm overflow-hidden p-0">
+        <div className="bg-brand px-6 py-5"><img src="/logo.png" alt="Suzane Carvalho, nutricionista" className="mx-auto h-36" /></div>
+        <div className="p-5">
+        <h1 className="text-lg font-bold text-brand">Atendimento nutricional</h1>
         <p className="mb-4 text-sm text-slate-500">{modo === "entrar" ? "Entre para ver os seus pacientes." : "Crie a sua conta de nutricionista."}</p>
         <label className="mb-3 block"><span className="lbl">E-mail</span>
           <input className="inp" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -39,6 +41,7 @@ export default function Login() {
         <button type="button" className="mt-3 w-full text-center text-sm text-brand hover:underline" onClick={() => { setModo(modo === "entrar" ? "criar" : "entrar"); setMsg(null); }}>
           {modo === "entrar" ? "Ainda não tenho conta" : "Já tenho conta"}
         </button>
+        </div>
       </form>
     </div>
   );

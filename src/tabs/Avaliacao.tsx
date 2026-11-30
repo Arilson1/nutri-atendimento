@@ -44,10 +44,10 @@ function Grafico({ pontos }: { pontos: { data: string; peso: number }[] }) {
       {[lo, (lo + hi) / 2, hi].map((v) => (
         <g key={v}><line x1={px} x2={W - px} y1={y(v)} y2={y(v)} stroke="#e2e8f0" /><text x={px - 6} y={y(v) + 4} textAnchor="end" fontSize="10" fill="#64748b">{fmt(v)}</text></g>
       ))}
-      <polyline fill="none" stroke="#17594A" strokeWidth="2.5" points={pontos.map((p, i) => `${x(i)},${y(p.peso)}`).join(" ")} />
+      <polyline fill="none" stroke="#5C4A45" strokeWidth="2.5" points={pontos.map((p, i) => `${x(i)},${y(p.peso)}`).join(" ")} />
       {pontos.map((p, i) => (
         <g key={i}>
-          <circle cx={x(i)} cy={y(p.peso)} r="4" fill="#E0A526" stroke="#17594A" strokeWidth="1.5" />
+          <circle cx={x(i)} cy={y(p.peso)} r="4" fill="#D4B26A" stroke="#5C4A45" strokeWidth="1.5" />
           <text x={x(i)} y={y(p.peso) - 8} textAnchor="middle" fontSize="10" fill="#0f172a">{fmt(p.peso)}</text>
           <text x={x(i)} y={H - 4} textAnchor="middle" fontSize="9" fill="#64748b">{dataBR(p.data).slice(0, 5)}</text>
         </g>

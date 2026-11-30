@@ -37,7 +37,13 @@ export default function App() {
     <div className="min-h-screen">
       <header className="no-print border-b-4 border-accent bg-brand">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
-          <a href="#/" className="mr-4 text-lg font-bold text-white">Nutri Atendimento</a>
+          <a href="#/" className="mr-4 flex items-center gap-2">
+            <img src="/simbolo.png" alt="" className="h-10 w-10" />
+            <span className="leading-tight">
+              <span className="block text-base font-semibold text-accent">Suzane Carvalho</span>
+              <span className="block text-[10px] uppercase tracking-[0.25em] text-accent/80">nutricionista</span>
+            </span>
+          </a>
           {link("#/", "Pacientes", parts[0] !== "alimentos")}
           {link("#/alimentos", "Alimentos", parts[0] === "alimentos")}
           <span className="ml-auto hidden text-xs text-white/70 sm:inline">{session.user.email}</span>

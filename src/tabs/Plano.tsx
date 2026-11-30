@@ -51,9 +51,12 @@ function Editor({ plano, foods, metas, paciente, onLocal }: { plano: MealPlan; f
 
   return (
     <div className="space-y-4">
-      <div className="hidden print:block">
-        <h1 className="text-xl font-bold text-brand">{doc.nome}</h1>
-        <p className="text-sm">{paciente} · {dataBR(doc.data)}</p>
+      <div className="hidden items-center gap-4 rounded-xl bg-brand px-5 py-3 [print-color-adjust:exact] print:flex">
+        <img src="/logo.png" alt="Suzane Carvalho, nutricionista" className="h-24" />
+        <div className="text-white">
+          <h1 className="text-xl font-bold">{doc.nome}</h1>
+          <p className="text-sm text-white/90">{paciente} · {dataBR(doc.data)}</p>
+        </div>
       </div>
       <section className="card no-print flex flex-wrap items-end gap-3">
         <Field label="Nome do plano" className="min-w-[14rem] flex-1"><input className="inp" value={doc.nome} onChange={(e) => set({ nome: e.target.value })} /></Field>

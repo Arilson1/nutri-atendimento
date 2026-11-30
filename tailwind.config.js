@@ -4,8 +4,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: { DEFAULT: "#17594A", dark: "#0F4034", light: "#DCEBE4", soft: "#F2F8F5" },
-        accent: "#E0A526",
+        brand: { DEFAULT: "#5C4A45", dark: "#463733", light: "#EBE2DC", soft: "#F7F3EF" },
+        accent: "#D4B26A",
       },
     },
   },

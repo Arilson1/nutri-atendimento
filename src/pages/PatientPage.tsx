@@ -46,7 +46,7 @@ function Loaded({ initial, tab }: { initial: Patient; tab: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className={`flex flex-wrap items-center gap-3 ${tab === "plano" ? "print:hidden" : ""}`}>
         <a href="#/" className="no-print text-sm text-brand hover:underline">← Pacientes</a>
         <h1 className="text-2xl font-bold text-brand">{p.nome || "Sem nome"}</h1>
         <span className="text-sm text-slate-500">{[metas.anos != null ? `${metas.anos} anos` : null, p.sexo].filter(Boolean).join(" · ")}</span>

@@ -1,3 +1,4 @@
+import { confirmar } from "../dialog";
 import { useEffect, useState } from "react";
 import { useAutosave, useList } from "../lib/hooks";
 import { dataBR, fmt, hojeISO, macrosItem, macrosRefeicao, soma } from "../lib/calc";
@@ -79,7 +80,7 @@ function Editor({ plano, foods, metas, paciente, onLocal }: { plano: MealPlan; f
             <div className="flex flex-wrap items-center gap-2 bg-brand px-3 py-2">
               <input className="min-w-0 flex-1 bg-transparent text-sm font-bold uppercase text-white outline-none placeholder:text-white/60" aria-label="Nome da refeição" value={m.nome} onChange={(e) => updMeal(mi, { nome: e.target.value })} />
               <input className="w-24 rounded bg-white/15 px-2 py-1 text-sm text-white outline-none placeholder:text-white/60 print:bg-transparent print:text-right print:placeholder:text-transparent" aria-label="Horário" placeholder="Horário" value={m.horario} onChange={(e) => updMeal(mi, { horario: e.target.value })} />
-              <button className="no-print rounded px-2 py-1 text-sm text-white/80 hover:text-white" aria-label={`Remover refeição ${m.nome}`} onClick={() => { if (m.itens.length === 0 || confirm(`Remover a refeição “${m.nome}”?`)) set({ refeicoes: doc.refeicoes.filter((_, j) => j !== mi) }); }}>✕</button>
+              <button className="no-print rounded px-2 py-1 text-sm text-white/80 hover:text-white" aria-label={`Remover refeição ${m.nome}`} onClick={async () => { if (m.itens.length === 0 || (await confirmar({ titulo: `Remover “${m.nome}”?`, texto: "Os alimentos desta refeição saem do plano.", confirmar: "Remover" }))) set({ refeicoes: doc.refeicoes.filter((_, k) => k !== mi) }); }}>✕</button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px]">
@@ -142,7 +143,7 @@ export default function Plano({ p, metas }: { p: Patient; metas: Metas }) {
   return (
     <div>
       {erro && <p className="text-sm text-red-700" role="alert">{erro}</p>}
-      <Picker rows={rows} selected={sel} onSelect={setSel} label={(r) => `${r.nome} · ${dataBR(r.data)}`} onNew={() => void novo()} onDelete={(id) => void remove(id)} novo="Novo plano" />
+      <Picker rows={rows} selected={sel} onSelect={setSel} label={(r) => `${r.nome} · ${dataBR(r.data)}`} onNew={() => void novo()} onDelete={(id) => void remove(id)} novo="Novo plano" apagar="este plano alimentar" />
       {!foods.loading && foods.rows.length === 0 && <p className="no-print mb-3 rounded-md bg-amber-50 p-3 text-sm text-amber-800">A tabela de alimentos está vazia. Abra <a className="font-semibold underline" href="#/alimentos">Alimentos</a> uma vez para carregar a lista inicial.</p>}
       {atual ? <Editor key={atual.id} plano={atual} foods={foods.rows} metas={metas} paciente={p.nome} onLocal={patchLocal} /> : <Empty>Nenhum plano alimentar. Clique em “Novo plano”.</Empty>}
     </div>

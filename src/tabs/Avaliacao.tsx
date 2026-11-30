@@ -1,3 +1,4 @@
+import { confirmar } from "../dialog";
 import { useAutosave, type useList } from "../lib/hooks";
 import { classeIMC, dataBR, fmt, hojeISO, imc, pesoSaudavel } from "../lib/calc";
 import { FATORES } from "../lib/defaults";
@@ -28,7 +29,7 @@ function Row({ a, n, pesoInicial, onLocal, onDelete }: { a: Assessment; n: numbe
       <td className="td"><div className="calc text-right">{fmt(gorda != null && doc.peso != null ? doc.peso - gorda : null)}</div></td>
       <td className="td"><div className="calc text-right">{doc.peso != null && pesoInicial != null ? `${doc.peso - pesoInicial > 0 ? "+" : ""}${fmt(doc.peso - pesoInicial)}` : "—"}</div></td>
       <td className="td"><input className="inp min-w-[10rem]" aria-label="Observações" value={doc.obs ?? ""} onChange={(e) => set({ obs: e.target.value })} /></td>
-      <td className="td"><button className="btn-danger" aria-label={`Apagar consulta ${n}`} onClick={() => { if (confirm("Apagar esta consulta?")) onDelete(); }}>✕</button></td>
+      <td className="td"><button className="btn-danger" aria-label={`Apagar consulta ${n}`} onClick={async () => { if (await confirmar({ titulo: `Apagar a consulta ${n}?`, texto: "Peso, medidas e observações desta consulta serão apagados. Não dá para desfazer." })) onDelete(); }}>✕</button></td>
     </tr>
   );
 }

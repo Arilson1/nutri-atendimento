@@ -55,7 +55,7 @@ export default function Recordatorio({ patientId }: { patientId: string }) {
   return (
     <div>
       {erro && <p className="text-sm text-red-700" role="alert">{erro}</p>}
-      <Picker rows={rows} selected={sel} onSelect={setSel} label={(r) => dataBR(r.data)} onNew={() => void novo()} onDelete={(id) => void remove(id)} novo="Novo recordatório" />
+      <Picker rows={rows} selected={sel} onSelect={setSel} label={(r) => dataBR(r.data)} onNew={() => void novo()} onDelete={(id) => void remove(id)} novo="Novo recordatório" apagar="este recordatório" />
       {atual ? <Editor key={atual.id} r={atual} onLocal={patchLocal} /> : <Empty>Nenhum recordatório. Clique em “Novo recordatório” para registrar o que o paciente comeu nas últimas 24 horas.</Empty>}
     </div>
   );

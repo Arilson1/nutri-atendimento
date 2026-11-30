@@ -1,3 +1,4 @@
+import { confirmar } from "./dialog";
 import { useEffect, useState, type ReactNode } from "react";
 import type { SaveStatus } from "./lib/hooks";
 
@@ -38,9 +39,9 @@ export function Saved({ status }: { status: SaveStatus }) {
 }
 
 /** Lista de registros (coletas, recordatórios, planos) para escolher qual editar. */
-export function Picker<T extends { id: string }>({ rows, selected, onSelect, label, onNew, onDelete, novo }: {
+export function Picker<T extends { id: string }>({ rows, selected, onSelect, label, onNew, onDelete, novo, apagar }: {
   rows: T[]; selected: string | null; onSelect: (id: string) => void; label: (r: T) => string;
-  onNew: () => void; onDelete: (id: string) => void; novo: string;
+  onNew: () => void; onDelete: (id: string) => void; novo: string; apagar: string;
 }) {
   return (
     <div className="no-print mb-4 flex flex-wrap items-center gap-2">
@@ -52,7 +53,7 @@ export function Picker<T extends { id: string }>({ rows, selected, onSelect, lab
       ))}
       <button className="btn-ghost" onClick={onNew}>+ {novo}</button>
       {selected && (
-        <button className="btn-danger ml-auto" onClick={() => { if (confirm("Apagar este registro? Não dá para desfazer.")) onDelete(selected); }}>
+        <button className="btn-danger ml-auto" onClick={async () => { if (await confirmar({ titulo: `Apagar ${apagar}?`, texto: "Não dá para desfazer." })) onDelete(selected); }}>
           Apagar
         </button>
       )}

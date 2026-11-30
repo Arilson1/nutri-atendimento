@@ -62,7 +62,7 @@ export default function Exames({ patientId }: { patientId: string }) {
   return (
     <div>
       {erro && <p className="text-sm text-red-700" role="alert">{erro}</p>}
-      <Picker rows={rows} selected={sel} onSelect={setSel} label={(r) => dataBR(r.data)} onNew={() => void nova()} onDelete={(id) => void remove(id)} novo="Nova coleta" />
+      <Picker rows={rows} selected={sel} onSelect={setSel} label={(r) => dataBR(r.data)} onNew={() => void nova()} onDelete={(id) => void remove(id)} novo="Nova coleta" apagar="esta coleta de exames" />
       {idx < 0 ? <Empty>Nenhuma coleta de exames. Clique em “Nova coleta” para lançar B12, vitamina D, ferro, ferritina e os demais.</Empty>
         : <Editor key={rows[idx].id} c={rows[idx]} anterior={idx > 0 ? rows[idx - 1] : null} onLocal={patchLocal} />}
     </div>

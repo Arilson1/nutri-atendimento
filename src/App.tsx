@@ -1,3 +1,4 @@
+import { DialogHost } from "./dialog";
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
@@ -50,6 +51,7 @@ export default function App() {
           <button className="rounded-md px-2 py-1 text-sm text-white/80 hover:text-white" onClick={() => void supabase.auth.signOut()}>Sair</button>
         </div>
       </header>
+      <DialogHost />
       <main className="mx-auto max-w-6xl px-4 py-6">
         {parts[0] === "alimentos" ? <Foods />
           : parts[0] === "p" && parts[1] ? <PatientPage key={parts[1]} id={parts[1]} tab={parts[2] ?? "anamnese"} />

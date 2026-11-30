@@ -1,3 +1,4 @@
+import { avisar, confirmar } from "../dialog";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useAutosave, useList } from "../lib/hooks";
@@ -38,9 +39,9 @@ function Loaded({ initial, tab }: { initial: Patient; tab: string }) {
   const metas = calcMetas(p, av.rows);
 
   async function apagar() {
-    if (!confirm(`Apagar ${p.nome} e todos os registros (avaliações, exames, recordatórios e planos)? Não dá para desfazer.`)) return;
+    if (!(await confirmar({ titulo: `Apagar ${p.nome || "este paciente"}?`, texto: "Todas as avaliações, exames, recordatórios e planos alimentares deste paciente também serão apagados. Não dá para desfazer.", confirmar: "Apagar paciente" }))) return;
     const { error } = await supabase.from("patients").delete().eq("id", p.id);
-    if (error) alert(error.message);
+    if (error) void avisar("Não foi possível apagar o paciente", error.message);
     else window.location.hash = "#/";
   }
 

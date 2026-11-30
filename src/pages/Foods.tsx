@@ -1,3 +1,4 @@
+import { confirmar } from "../dialog";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useAutosave, useList } from "../lib/hooks";
@@ -16,7 +17,7 @@ function Row({ food, novo, onLocal, onDelete }: { food: Food; novo: boolean; onL
       <td className="td w-24"><Num label="Gordura" value={doc.gord} onChange={(v) => set({ gord: v ?? 0 })} /></td>
       <td className="td w-20"><div className="calc text-right">{fmt(kcal(doc.carb, doc.prot, doc.gord), 0)}</div></td>
       <td className="td hidden md:table-cell"><input className="inp" aria-label="Fonte" value={doc.fonte ?? ""} onChange={(e) => set({ fonte: e.target.value })} /></td>
-      <td className="td w-28 whitespace-nowrap text-right"><Saved status={status} /> <button className="btn-danger" aria-label={`Apagar ${doc.nome}`} onClick={() => { if (!doc.nome || confirm(`Apagar “${doc.nome}”?`)) onDelete(); }}>✕</button></td>
+      <td className="td w-28 whitespace-nowrap text-right"><Saved status={status} /> <button className="btn-danger" aria-label={`Apagar ${doc.nome}`} onClick={async () => { if (!doc.nome || (await confirmar({ titulo: `Apagar “${doc.nome}”?`, texto: "O alimento sai da tabela. Os planos já montados com ele não mudam." }))) onDelete(); }}>✕</button></td>
     </tr>
   );
 }

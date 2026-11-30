@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAutosave, useList } from "../lib/hooks";
 import { dataBR, fmt, hojeISO, macrosItem, macrosRefeicao, soma } from "../lib/calc";
-import { planoVazio } from "../lib/defaults";
+import { PROFISSIONAL, planoVazio } from "../lib/defaults";
 import type { Food, Meal, MealPlan, Patient, PlanItem } from "../lib/types";
 import type { Metas } from "../pages/PatientPage";
 import { Empty, Field, Num, Picker, Saved } from "../ui";
@@ -57,6 +57,11 @@ function Editor({ plano, foods, metas, paciente, onLocal }: { plano: MealPlan; f
           <h1 className="text-xl font-bold">{doc.nome}</h1>
           <p className="text-sm text-white/90">{paciente} · {dataBR(doc.data)}</p>
         </div>
+        <div className="ml-auto text-right text-sm text-white/90">
+          <p className="font-semibold text-accent">{PROFISSIONAL.nome}</p>
+          <p>{PROFISSIONAL.titulo} · {PROFISSIONAL.crn}</p>
+          <p>{PROFISSIONAL.contato}</p>
+        </div>
       </div>
       <section className="card no-print flex flex-wrap items-end gap-3">
         <Field label="Nome do plano" className="min-w-[14rem] flex-1"><input className="inp" value={doc.nome} onChange={(e) => set({ nome: e.target.value })} /></Field>
@@ -72,7 +77,7 @@ function Editor({ plano, foods, metas, paciente, onLocal }: { plano: MealPlan; f
           <section key={mi} className={`card overflow-hidden p-0 print:break-inside-avoid ${m.itens.length === 0 ? "print:hidden" : ""}`}>
             <div className="flex flex-wrap items-center gap-2 bg-brand px-3 py-2">
               <input className="min-w-0 flex-1 bg-transparent text-sm font-bold uppercase text-white outline-none placeholder:text-white/60" aria-label="Nome da refeição" value={m.nome} onChange={(e) => updMeal(mi, { nome: e.target.value })} />
-              <input className="w-24 rounded bg-white/15 px-2 py-1 text-sm text-white outline-none placeholder:text-white/60 print:placeholder:text-transparent" aria-label="Horário" placeholder="Horário" value={m.horario} onChange={(e) => updMeal(mi, { horario: e.target.value })} />
+              <input className="w-24 rounded bg-white/15 px-2 py-1 text-sm text-white outline-none placeholder:text-white/60 print:bg-transparent print:text-right print:placeholder:text-transparent" aria-label="Horário" placeholder="Horário" value={m.horario} onChange={(e) => updMeal(mi, { horario: e.target.value })} />
               <button className="no-print rounded px-2 py-1 text-sm text-white/80 hover:text-white" aria-label={`Remover refeição ${m.nome}`} onClick={() => { if (m.itens.length === 0 || confirm(`Remover a refeição “${m.nome}”?`)) set({ refeicoes: doc.refeicoes.filter((_, j) => j !== mi) }); }}>✕</button>
             </div>
             <div className="overflow-x-auto">

@@ -1,5 +1,8 @@
 import type { LabResult, Meal } from "./types";
 
+/** Dados da profissional que saem no cabeçalho do plano impresso. */
+export const PROFISSIONAL = { nome: "Suzane de Carvalho de Sousa", titulo: "Nutricionista", crn: "CRN 26101518", contato: "(21) 96806-7712" };
+
 export const REFEICOES = ["Café da manhã", "Lanche da manhã", "Almoço", "Lanche da tarde", "Jantar", "Ceia"];
 
 export const planoVazio = (): Meal[] => REFEICOES.map((nome) => ({ nome, horario: "", itens: [] }));

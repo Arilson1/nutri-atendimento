@@ -32,7 +32,7 @@ export default function Login() {
           <input className="inp" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label className="mb-4 block"><span className="lbl">Senha</span>
-          <input className="inp" type="password" required minLength={8} autoComplete={modo === "entrar" ? "current-password" : "new-password"} value={senha} onChange={(e) => setSenha(e.target.value)} />
+          <input className="inp" type="password" required minLength={modo === "criar" ? 8 : undefined} autoComplete={modo === "entrar" ? "current-password" : "new-password"} value={senha} onChange={(e) => setSenha(e.target.value)} />
         </label>
         {msg && <p className={`mb-3 text-sm ${msg.erro ? "text-red-700" : "text-emerald-700"}`} role="alert">{msg.texto}</p>}
         <button className="btn w-full" disabled={busy}>{modo === "entrar" ? "Entrar" : "Criar conta"}</button>

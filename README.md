@@ -1,0 +1,24 @@
+# Nutri Atendimento
+
+Sistema de atendimento nutricional: pacientes, anamnese, avaliação antropométrica (IMC, TMB, meta de calorias), exames laboratoriais, recordatório de 24 horas e plano alimentar com tabela de alimentos.
+
+## Como rodar
+
+```bash
+npm install
+npm run dev      # abre em http://localhost:5173
+npm test         # testes dos cálculos
+npm run build    # gera a pasta dist/ para publicar
+```
+
+## Dados
+
+Os dados ficam no Supabase (projeto `nutri-atendimento`). Cada tabela tem regras de acesso por usuário (RLS): cada conta só enxerga os próprios pacientes. O esquema está em `supabase/migrations/`.
+
+A URL e a chave pública do Supabase estão em `src/lib/supabase.ts` e podem ser trocadas pelas variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY`.
+
+## Avisos
+
+- As faixas de referência dos exames (`src/lib/defaults.ts`) são valores usuais para adultos e variam por laboratório: confira com o laudo.
+- Os alimentos iniciais são valores aproximados da TACO: confira antes de usar com pacientes.
+- A classificação do IMC é a da OMS para adultos.

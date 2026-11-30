@@ -1,0 +1,68 @@
+import { useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
+import { useAutosave, useList } from "../lib/hooks";
+import { idade, tmb } from "../lib/calc";
+import type { Assessment, Patient } from "../lib/types";
+import { Saved } from "../ui";
+import Anamnese from "../tabs/Anamnese";
+import Avaliacao from "../tabs/Avaliacao";
+import Exames from "../tabs/Exames";
+import Recordatorio from "../tabs/Recordatorio";
+import Plano from "../tabs/Plano";
+
+const TABS = [["anamnese", "Anamnese"], ["avaliacao", "Avaliação"], ["exames", "Exames"], ["recordatorio", "Recordatório 24h"], ["plano", "Plano alimentar"]] as const;
+
+export interface Metas { peso: number | null; altura: number | null; anos: number | null; tmb: number | null; get: number | null; kcal: number | null; proteina: number | null }
+
+export function calcMetas(p: Patient, avaliacoes: Assessment[]): Metas {
+  const ultimo = (k: "peso" | "altura") => [...avaliacoes].reverse().find((a) => a[k] != null)?.[k] ?? null;
+  const peso = ultimo("peso"), altura = ultimo("altura"), anos = idade(p.nascimento);
+  const basal = tmb(peso, altura, anos, p.sexo);
+  const get = basal == null ? null : basal * p.fator_atividade;
+  return { peso, altura, anos, tmb: basal, get, kcal: get == null ? null : get + p.ajuste_kcal, proteina: peso == null ? null : peso * p.proteina_gkg };
+}
+
+export default function PatientPage({ id, tab }: { id: string; tab: string }) {
+  const [patient, setPatient] = useState<Patient | null | undefined>(undefined);
+  useEffect(() => {
+    void supabase.from("patients").select("*").eq("id", id).maybeSingle().then(({ data }) => setPatient((data as Patient) ?? null));
+  }, [id]);
+  if (patient === undefined) return <p className="text-sm text-slate-500">Carregando…</p>;
+  if (patient === null) return <p className="text-sm text-slate-600">Paciente não encontrado. <a className="text-brand underline" href="#/">Voltar</a></p>;
+  return <Loaded initial={patient} tab={tab} />;
+}
+
+function Loaded({ initial, tab }: { initial: Patient; tab: string }) {
+  const { doc: p, set, status } = useAutosave<Patient>("patients", initial);
+  const av = useList<Assessment>("assessments", "patient_id", p.id, "data");
+  const metas = calcMetas(p, av.rows);
+
+  async function apagar() {
+    if (!confirm(`Apagar ${p.nome} e todos os registros (avaliações, exames, recordatórios e planos)? Não dá para desfazer.`)) return;
+    const { error } = await supabase.from("patients").delete().eq("id", p.id);
+    if (error) alert(error.message);
+    else window.location.hash = "#/";
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <a href="#/" className="no-print text-sm text-brand hover:underline">← Pacientes</a>
+        <h1 className="text-2xl font-bold text-brand">{p.nome || "Sem nome"}</h1>
+        <span className="text-sm text-slate-500">{[metas.anos != null ? `${metas.anos} anos` : null, p.sexo].filter(Boolean).join(" · ")}</span>
+        <span className="ml-auto"><Saved status={status} /></span>
+      </div>
+      <nav className="no-print flex gap-1 overflow-x-auto border-b border-slate-300" aria-label="Seções do paciente">
+        {TABS.map(([k, t]) => (
+          <a key={k} href={`#/p/${p.id}/${k}`} aria-current={tab === k ? "page" : undefined}
+            className={`whitespace-nowrap rounded-t-md px-3 py-2 text-sm font-medium ${tab === k ? "bg-brand text-white" : "text-slate-600 hover:bg-white"}`}>{t}</a>
+        ))}
+      </nav>
+      {tab === "avaliacao" ? <Avaliacao p={p} set={set} av={av} metas={metas} />
+        : tab === "exames" ? <Exames patientId={p.id} />
+        : tab === "recordatorio" ? <Recordatorio patientId={p.id} />
+        : tab === "plano" ? <Plano p={p} metas={metas} />
+        : <Anamnese p={p} set={set} onDelete={apagar} />}
+    </div>
+  );
+}

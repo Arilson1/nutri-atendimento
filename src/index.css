@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-brand-soft text-slate-800; }
+
+@layer components {
+  .inp { @apply w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20; }
+  .btn { @apply inline-flex items-center justify-center gap-1 rounded-md bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-50; }
+  .btn-ghost { @apply inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50; }
+  .btn-danger { @apply rounded-md px-2 py-1 text-sm text-red-700 hover:bg-red-50; }
+  .card { @apply rounded-xl border border-slate-200 bg-white p-4 shadow-sm; }
+  .th { @apply bg-brand px-2 py-2 text-left text-xs font-semibold text-white; }
+  .td { @apply border-b border-slate-100 px-1.5 py-1 align-middle text-sm; }
+  .calc { @apply rounded-md bg-brand-light/60 px-2 py-1.5 text-sm tabular-nums; }
+  .lbl { @apply mb-1 block text-xs font-semibold text-slate-600; }
+  .h2 { @apply mb-3 border-b-2 border-brand pb-1 text-sm font-bold uppercase tracking-wide text-brand; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .card { border: none; box-shadow: none; padding: 0; }
+  .inp { border-color: transparent; padding-left: 0; }
+  .th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

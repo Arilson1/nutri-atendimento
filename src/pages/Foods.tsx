@@ -6,17 +6,17 @@ import { ALIMENTOS_INICIAIS } from "../lib/defaults";
 import type { Food } from "../lib/types";
 import { Num, Saved } from "../ui";
 
-function Row({ food, onLocal, onDelete }: { food: Food; onLocal: (f: Food) => void; onDelete: () => void }) {
+function Row({ food, novo, onLocal, onDelete }: { food: Food; novo: boolean; onLocal: (f: Food) => void; onDelete: () => void }) {
   const { doc, set, status } = useAutosave<Food>("foods", food, onLocal);
   return (
-    <tr>
-      <td className="td"><input className="inp" aria-label="Alimento" value={doc.nome} onChange={(e) => set({ nome: e.target.value })} /></td>
+    <tr className={novo ? "bg-amber-50" : ""}>
+      <td className="td min-w-[12rem]"><input className="inp" aria-label="Alimento" placeholder="Nome do alimento" autoFocus={novo} value={doc.nome} onChange={(e) => set({ nome: e.target.value })} /></td>
       <td className="td w-24"><Num label="Carboidrato" value={doc.carb} onChange={(v) => set({ carb: v ?? 0 })} /></td>
       <td className="td w-24"><Num label="Proteína" value={doc.prot} onChange={(v) => set({ prot: v ?? 0 })} /></td>
       <td className="td w-24"><Num label="Gordura" value={doc.gord} onChange={(v) => set({ gord: v ?? 0 })} /></td>
       <td className="td w-20"><div className="calc text-right">{fmt(kcal(doc.carb, doc.prot, doc.gord), 0)}</div></td>
       <td className="td hidden md:table-cell"><input className="inp" aria-label="Fonte" value={doc.fonte ?? ""} onChange={(e) => set({ fonte: e.target.value })} /></td>
-      <td className="td w-28 whitespace-nowrap text-right"><Saved status={status} /> <button className="btn-danger" aria-label={`Apagar ${doc.nome}`} onClick={() => { if (confirm(`Apagar “${doc.nome}”?`)) onDelete(); }}>✕</button></td>
+      <td className="td w-28 whitespace-nowrap text-right"><Saved status={status} /> <button className="btn-danger" aria-label={`Apagar ${doc.nome}`} onClick={() => { if (!doc.nome || confirm(`Apagar “${doc.nome}”?`)) onDelete(); }}>✕</button></td>
     </tr>
   );
 }
@@ -25,6 +25,14 @@ export default function Foods() {
   const { rows, loading, erro, add, remove, patchLocal, reload } = useList<Food>("foods", null, null, "nome");
   const [busca, setBusca] = useState("");
   const seeded = useRef(false);
+  const [novoId, setNovoId] = useState<string | null>(null);
+
+  // O alimento novo entra no topo da lista, já pronto para digitar o nome.
+  async function novo() {
+    setBusca("");
+    const f = await add({ nome: "" });
+    if (f) { setNovoId(f.id); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  }
 
   // Primeira vez: carrega a lista inicial de alimentos.
   useEffect(() => {
@@ -33,7 +41,9 @@ export default function Foods() {
     void supabase.from("foods").insert(ALIMENTOS_INICIAIS).then(() => reload());
   }, [loading, rows.length, reload]);
 
-  const lista = rows.filter((f) => f.nome.toLowerCase().includes(busca.toLowerCase()));
+  const lista = rows
+    .filter((f) => f.id === novoId || f.nome.toLowerCase().includes(busca.toLowerCase()))
+    .sort((a, b) => Number(b.id === novoId) - Number(a.id === novoId));
 
   return (
     <div className="space-y-4">
@@ -44,7 +54,7 @@ export default function Foods() {
         </div>
         <div className="flex gap-2">
           <input className="inp w-48" placeholder="Buscar alimento" aria-label="Buscar alimento" value={busca} onChange={(e) => setBusca(e.target.value)} />
-          <button className="btn whitespace-nowrap" onClick={() => void add({ nome: "Novo alimento" })}>+ Alimento</button>
+          <button className="btn whitespace-nowrap" onClick={() => void novo()}>+ Alimento</button>
         </div>
       </div>
       {erro && <p className="text-sm text-red-700" role="alert">{erro}</p>}
@@ -54,7 +64,7 @@ export default function Foods() {
             <th className="th">Alimento</th><th className="th">Carb. (g)</th><th className="th">Prot. (g)</th><th className="th">Gord. (g)</th><th className="th">Kcal</th>
             <th className="th hidden md:table-cell">Fonte / observação</th><th className="th" />
           </tr></thead>
-          <tbody>{lista.map((f) => <Row key={f.id} food={f} onLocal={patchLocal} onDelete={() => void remove(f.id)} />)}</tbody>
+          <tbody>{lista.map((f) => <Row key={f.id} food={f} novo={f.id === novoId} onLocal={patchLocal} onDelete={() => void remove(f.id)} />)}</tbody>
         </table>
         {loading && <p className="p-4 text-sm text-slate-500">Carregando…</p>}
       </div>

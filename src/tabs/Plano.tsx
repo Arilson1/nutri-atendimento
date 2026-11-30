@@ -47,6 +47,7 @@ function Editor({ plano, foods, metas, paciente, onLocal }: { plano: MealPlan; f
     const f = foods.find((x) => x.nome.toLowerCase() === nome.trim().toLowerCase());
     updItem(mi, ii, f ? { nome: f.nome, carb: f.carb, prot: f.prot, gord: f.gord } : { nome, carb: 0, prot: 0, gord: 0 });
   };
+  const [foco, setFoco] = useState<string | null>(null);
   const cadastrado = (nome: string) => foods.some((x) => x.nome.toLowerCase() === nome.trim().toLowerCase());
 
   return (
@@ -70,7 +71,7 @@ function Editor({ plano, foods, metas, paciente, onLocal }: { plano: MealPlan; f
         <button className="btn" onClick={() => window.print()}>Imprimir / salvar PDF</button>
       </section>
       <Resumo plano={doc} metas={metas} />
-      <datalist id="alimentos">{foods.map((f) => <option key={f.id} value={f.nome} />)}</datalist>
+      <datalist id="alimentos">{foods.filter((f) => f.nome.trim()).map((f) => <option key={f.id} value={f.nome} />)}</datalist>
       {doc.refeicoes.map((m, mi) => {
         const sub = macrosRefeicao(m);
         return (
@@ -91,7 +92,7 @@ function Editor({ plano, foods, metas, paciente, onLocal }: { plano: MealPlan; f
                     return (
                       <tr key={ii}>
                         <td className="td min-w-[14rem]">
-                          <input className="inp" list="alimentos" aria-label="Alimento" placeholder="Escolha ou digite" value={it.nome} onChange={(e) => escolher(mi, ii, e.target.value)} />
+                          <input className="inp" list="alimentos" aria-label="Alimento" placeholder="Escolha ou digite" autoFocus={foco === `${mi}-${ii}`} value={it.nome} onChange={(e) => escolher(mi, ii, e.target.value)} />
                           {!ok && <div className="no-print mt-0.5 text-xs text-amber-700">Não está na tabela de alimentos: sem macros.</div>}
                         </td>
                         <td className="td w-20"><Num label="Quantidade em gramas" value={it.qtd} onChange={(v) => updItem(mi, ii, { qtd: v })} /></td>
@@ -105,7 +106,7 @@ function Editor({ plano, foods, metas, paciente, onLocal }: { plano: MealPlan; f
                   })}
                   <tr className="bg-slate-50 text-sm font-semibold">
                     <td className="px-2 py-1.5" colSpan={3}>
-                      <button className="no-print mr-3 font-medium text-brand hover:underline" onClick={() => updMeal(mi, { itens: [...m.itens, { nome: "", qtd: null, medida: "", carb: 0, prot: 0, gord: 0, obs: "" }] })}>+ alimento</button>
+                      <button className="no-print mr-3 font-medium text-brand hover:underline" onClick={() => { setFoco(`${mi}-${m.itens.length}`); updMeal(mi, { itens: [...m.itens, { nome: "", qtd: null, medida: "", carb: 0, prot: 0, gord: 0, obs: "" }] }); }}>+ alimento</button>
                       Subtotal
                     </td>
                     <td className="px-2 text-right tabular-nums">{fmt(sub.carb)}</td><td className="px-2 text-right tabular-nums">{fmt(sub.prot)}</td>

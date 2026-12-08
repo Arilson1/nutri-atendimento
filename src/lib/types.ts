@@ -129,3 +129,20 @@ export interface FormRequest {
   respondido_em: string | null;
   created_at: string;
 }
+
+export interface Profile {
+  user_id: string;
+  email: string;
+  nome: string;
+  titulo: string;
+  crn: string;
+  contato: string;
+  logo_url: string | null;
+  cor: string;
+  aprovado: boolean;
+  is_admin: boolean;
+  created_at: string;
+}
+
+/** O que sai no plano impresso e no link do paciente. */
+export type Marca = Pick<Profile, "nome" | "titulo" | "crn" | "logo_url" | "cor"> & { contato?: string };

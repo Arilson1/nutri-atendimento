@@ -1,3 +1,9 @@
+import Perfil from "./pages/Perfil";
+import Admin from "./pages/Admin";
+import Aguardando from "./pages/Aguardando";
+import { Icone, SISTEMA } from "./Brand";
+import { ProfileContext } from "./lib/profile";
+import type { Profile } from "./lib/types";
 import Forms from "./pages/Forms";
 import PublicForm from "./pages/PublicForm";
 import { DialogHost } from "./dialog";
@@ -21,7 +27,9 @@ const useHash = () => {
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
   const parts = useHash();
+  const uid = session?.user.id;
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -29,40 +37,49 @@ export default function App() {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (!uid) { setProfile(undefined); return; }
+    void supabase.from("profiles").select("*").eq("user_id", uid).maybeSingle().then(({ data }) => setProfile((data as Profile) ?? null));
+  }, [uid]);
+
   // Link que o paciente recebe: abre sem login.
   if (parts[0] === "f" && parts[1]) return <PublicForm token={parts[1]} />;
   if (session === undefined) return <p className="p-8 text-sm text-slate-500">Carregando…</p>;
   if (!session) return <Login />;
+  if (profile === undefined) return <p className="p-8 text-sm text-slate-500">Carregando…</p>;
+  if (!profile || !profile.aprovado) return <Aguardando email={session.user.email ?? ""} />;
 
   const link = (href: string, text: string, active: boolean) => (
     <a href={href} className={`rounded-md px-3 py-1.5 text-sm font-medium ${active ? "bg-white/15 text-white" : "text-white/80 hover:text-white"}`}>{text}</a>
   );
 
   return (
+    <ProfileContext.Provider value={{ profile, setProfile }}>
     <div className="min-h-screen">
       <header className="no-print border-b-4 border-accent bg-brand">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
           <a href="#/" className="mr-4 flex items-center gap-2">
-            <img src="/simbolo.png" alt="" className="h-10 w-10" />
-            <span className="leading-tight">
-              <span className="block text-base font-semibold text-accent">Suzane Carvalho</span>
-              <span className="block text-[10px] uppercase tracking-[0.25em] text-accent/80">nutricionista</span>
-            </span>
+            <Icone />
+            <span className="text-base font-semibold text-accent">{SISTEMA}</span>
           </a>
-          {link("#/", "Pacientes", parts[0] !== "alimentos" && parts[0] !== "formularios")}
+          {link("#/", "Pacientes", !["alimentos", "formularios", "perfil", "admin"].includes(parts[0]))}
           {link("#/formularios", "Formulários", parts[0] === "formularios")}
           {link("#/alimentos", "Alimentos", parts[0] === "alimentos")}
-          <span className="ml-auto hidden text-xs text-white/70 sm:inline">{session.user.email}</span>
+          {profile.is_admin && link("#/admin", "Administração", parts[0] === "admin")}
+          <a href="#/perfil" className={`ml-auto rounded-md px-3 py-1.5 text-sm ${parts[0] === "perfil" ? "bg-white/15 text-white" : "text-white/80 hover:text-white"}`}>{profile.nome ? profile.nome.split(" ")[0] : "Meu perfil"}</a>
           <button className="rounded-md px-2 py-1 text-sm text-white/80 hover:text-white" onClick={() => void supabase.auth.signOut()}>Sair</button>
         </div>
       </header>
       <DialogHost />
       <main className="mx-auto max-w-6xl px-4 py-6">
         {parts[0] === "alimentos" ? <Foods />
+          : parts[0] === "perfil" ? <Perfil />
+          : parts[0] === "admin" && profile.is_admin ? <Admin />
           : parts[0] === "formularios" ? <Forms key={parts[1] ?? "lista"} id={parts[1] ?? null} />
           : parts[0] === "p" && parts[1] ? <PatientPage key={parts[1]} id={parts[1]} tab={parts[2] ?? "anamnese"} />
           : <Patients />}
       </main>
     </div>
+    </ProfileContext.Provider>
   );
 }

@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { faltando } from "../lib/forms";
-import { PROFISSIONAL } from "../lib/defaults";
-import type { Pergunta, Resposta } from "../lib/types";
+import { CabecalhoMarca } from "../Brand";
+import type { Marca, Pergunta, Resposta } from "../lib/types";
 
-interface Dados { titulo: string; descricao: string | null; perguntas: Pergunta[]; paciente: string; respondido: boolean }
+interface Dados { titulo: string; descricao: string | null; perguntas: Pergunta[]; paciente: string; respondido: boolean; marca: Marca }
 
 function Campo({ q, valor, set, erro }: { q: Pergunta; valor: Resposta | undefined; set: (v: Resposta) => void; erro: boolean }) {
   const s = typeof valor === "string" ? valor : "";
@@ -13,7 +13,7 @@ function Campo({ q, valor, set, erro }: { q: Pergunta; valor: Resposta | undefin
     <div className="grid gap-2 sm:grid-cols-2">
       {opcoes.map((o) => (
         <label key={o} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-sm ${s === o ? "border-brand bg-brand-light" : "border-slate-300 bg-white"}`}>
-          <input type="radio" name={q.id} checked={s === o} onChange={() => set(o)} className="accent-[#5C4A45]" /> {o}
+          <input type="radio" name={q.id} checked={s === o} onChange={() => set(o)} className="accent-brand" /> {o}
         </label>
       ))}
     </div>
@@ -27,7 +27,7 @@ function Campo({ q, valor, set, erro }: { q: Pergunta; valor: Resposta | undefin
       <div className="grid gap-2 sm:grid-cols-2">
         {q.opcoes.map((o) => (
           <label key={o} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-sm ${arr.includes(o) ? "border-brand bg-brand-light" : "border-slate-300 bg-white"}`}>
-            <input type="checkbox" checked={arr.includes(o)} onChange={(e) => set(e.target.checked ? [...arr, o] : arr.filter((x) => x !== o))} className="accent-[#5C4A45]" /> {o}
+            <input type="checkbox" checked={arr.includes(o)} onChange={(e) => set(e.target.checked ? [...arr, o] : arr.filter((x) => x !== o))} className="accent-brand" /> {o}
           </label>
         ))}
       </div>
@@ -77,8 +77,8 @@ export default function PublicForm({ token }: { token: string }) {
 
   return (
     <div className="min-h-screen pb-12">
-      <header className="border-b-4 border-accent bg-brand py-5">
-        <img src="/logo.png" alt={`${PROFISSIONAL.nome}, ${PROFISSIONAL.titulo}`} className="mx-auto h-28" />
+      <header className="border-b-4 border-accent">
+        {dados ? <div className="[&>div]:rounded-none"><CabecalhoMarca marca={dados.marca} grande /></div> : <div className="h-36 bg-brand" />}
       </header>
       <main className="mx-auto max-w-2xl px-4 py-6">
         {dados === undefined ? <p className="text-center text-sm text-slate-500">Carregando…</p>
@@ -103,7 +103,7 @@ export default function PublicForm({ token }: { token: string }) {
               {falha && <p className="text-sm text-red-700" role="alert">{falha}</p>}
               {tentou && faltam.size > 0 && <p className="text-sm text-red-700" role="alert">Faltam {faltam.size} pergunta{faltam.size > 1 ? "s" : ""} obrigatória{faltam.size > 1 ? "s" : ""}.</p>}
               <button className="btn w-full py-3 text-base" disabled={enviando}>{enviando ? "Enviando…" : "Enviar respostas"}</button>
-              <p className="text-center text-xs text-slate-500">{PROFISSIONAL.nome} · {PROFISSIONAL.titulo} · {PROFISSIONAL.crn}</p>
+              <p className="text-center text-xs text-slate-500">{[dados.marca.nome, dados.marca.titulo, dados.marca.crn].filter(Boolean).join(" · ")}</p>
             </form>
           )}
       </main>

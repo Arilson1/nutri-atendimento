@@ -2,7 +2,9 @@ import { confirmar } from "../dialog";
 import { useEffect, useState } from "react";
 import { useAutosave, useList } from "../lib/hooks";
 import { dataBR, fmt, hojeISO, macrosItem, macrosRefeicao, soma } from "../lib/calc";
-import { PROFISSIONAL, planoVazio } from "../lib/defaults";
+import { planoVazio } from "../lib/defaults";
+import { useProfile } from "../lib/profile";
+import { CabecalhoMarca } from "../Brand";
 import type { Food, Meal, MealPlan, Patient, PlanItem } from "../lib/types";
 import type { Metas } from "../pages/PatientPage";
 import { Empty, Field, Num, Picker, Saved } from "../ui";
@@ -41,6 +43,7 @@ function Resumo({ plano, metas }: { plano: MealPlan; metas: Metas }) {
 
 function Editor({ plano, foods, metas, paciente, onLocal }: { plano: MealPlan; foods: Food[]; metas: Metas; paciente: string; onLocal: (p: MealPlan) => void }) {
   const { doc, set, status } = useAutosave<MealPlan>("meal_plans", plano, onLocal);
+  const { profile } = useProfile();
   const updMeal = (mi: number, patch: Partial<Meal>) => set({ refeicoes: doc.refeicoes.map((m, j) => (j === mi ? { ...m, ...patch } : m)) });
   const updItem = (mi: number, ii: number, patch: Partial<PlanItem>) =>
     updMeal(mi, { itens: doc.refeicoes[mi].itens.map((x, j) => (j === ii ? { ...x, ...patch } : x)) });
@@ -53,17 +56,13 @@ function Editor({ plano, foods, metas, paciente, onLocal }: { plano: MealPlan; f
 
   return (
     <div className="space-y-4">
-      <div className="hidden items-center gap-4 rounded-xl bg-brand px-5 py-3 [print-color-adjust:exact] print:flex">
-        <img src="/logo.png" alt="Suzane Carvalho, nutricionista" className="h-24" />
-        <div className="text-white">
-          <h1 className="text-xl font-bold">{doc.nome}</h1>
-          <p className="text-sm text-white/90">{paciente} · {dataBR(doc.data)}</p>
-        </div>
-        <div className="ml-auto text-right text-sm text-white/90">
-          <p className="font-semibold text-accent">{PROFISSIONAL.nome}</p>
-          <p>{PROFISSIONAL.titulo} · {PROFISSIONAL.crn}</p>
-          <p>{PROFISSIONAL.contato}</p>
-        </div>
+      <div className="hidden print:block">
+        <CabecalhoMarca marca={profile}>
+          <div>
+            <h1 className="text-xl font-bold">{doc.nome}</h1>
+            <p className="text-sm text-white/90">{paciente} · {dataBR(doc.data)}</p>
+          </div>
+        </CabecalhoMarca>
       </div>
       <section className="card no-print flex flex-wrap items-end gap-3">
         <Field label="Nome do plano" className="min-w-[14rem] flex-1"><input className="inp" value={doc.nome} onChange={(e) => set({ nome: e.target.value })} /></Field>

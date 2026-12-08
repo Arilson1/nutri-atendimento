@@ -1,3 +1,4 @@
+import { Icone, SISTEMA } from "../Brand";
 import { useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 
@@ -19,7 +20,7 @@ export default function Login() {
     } else {
       const { data, error } = await supabase.auth.signUp({ email, password: senha });
       if (error) setMsg({ erro: true, texto: error.message });
-      else if (!data.session) setMsg({ erro: false, texto: "Conta criada. Abra o link de confirmação que enviamos para o seu e-mail e depois entre." });
+      else if (!data.session) setMsg({ erro: false, texto: "Conta criada. Confirme pelo link que enviamos para o seu e-mail. O acesso é liberado depois que a administração aprovar o cadastro." });
     }
     setBusy(false);
   }
@@ -27,10 +28,10 @@ export default function Login() {
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       <form onSubmit={submit} className="card w-full max-w-sm overflow-hidden p-0">
-        <div className="bg-brand px-6 py-5"><img src="/logo.png" alt="Suzane Carvalho, nutricionista" className="mx-auto h-36" /></div>
+        <div className="flex flex-col items-center gap-2 bg-brand px-6 py-7"><Icone className="h-16 w-16" /><span className="text-xl font-semibold text-accent">{SISTEMA}</span></div>
         <div className="p-5">
-        <h1 className="text-lg font-bold text-brand">Atendimento nutricional</h1>
-        <p className="mb-4 text-sm text-slate-500">{modo === "entrar" ? "Entre para ver os seus pacientes." : "Crie a sua conta de nutricionista."}</p>
+        <h1 className="text-lg font-bold text-brand">{modo === "entrar" ? "Entrar" : "Criar conta"}</h1>
+        <p className="mb-4 text-sm text-slate-500">{modo === "entrar" ? "Entre para ver os seus pacientes." : "Crie a sua conta de nutricionista. O acesso é liberado depois de aprovado."}</p>
         <label className="mb-3 block"><span className="lbl">E-mail</span>
           <input className="inp" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>

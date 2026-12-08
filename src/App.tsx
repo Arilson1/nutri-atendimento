@@ -1,3 +1,6 @@
+import Agenda from "./pages/Agenda";
+import Equipe from "./pages/Equipe";
+import { RecepcaoPaciente, RecepcaoPacientes } from "./pages/Recepcao";
 import Perfil from "./pages/Perfil";
 import Admin from "./pages/Admin";
 import Aguardando from "./pages/Aguardando";
@@ -49,6 +52,7 @@ export default function App() {
   if (profile === undefined) return <p className="p-8 text-sm text-slate-500">Carregando…</p>;
   if (!profile || !profile.aprovado) return <Aguardando email={session.user.email ?? ""} />;
 
+  const recepcao = profile.papel === "recepcao";
   const link = (href: string, text: string, active: boolean) => (
     <a href={href} className={`rounded-md px-3 py-1.5 text-sm font-medium ${active ? "bg-white/15 text-white" : "text-white/80 hover:text-white"}`}>{text}</a>
   );
@@ -62,18 +66,36 @@ export default function App() {
             <Icone />
             <span className="text-base font-semibold text-accent">{SISTEMA}</span>
           </a>
-          {link("#/", "Pacientes", !["alimentos", "formularios", "perfil", "admin"].includes(parts[0]))}
-          {link("#/formularios", "Formulários", parts[0] === "formularios")}
-          {link("#/alimentos", "Alimentos", parts[0] === "alimentos")}
-          {profile.is_admin && link("#/admin", "Administração", parts[0] === "admin")}
+          {recepcao ? (
+            <>
+              {link("#/", "Agenda", !["pacientes", "r", "perfil"].includes(parts[0]))}
+              {link("#/pacientes", "Pacientes", parts[0] === "pacientes" || parts[0] === "r")}
+            </>
+          ) : (
+            <>
+              {link("#/", "Pacientes", parts[0] === undefined || parts[0] === "p")}
+              {link("#/agenda", "Agenda", parts[0] === "agenda")}
+              {link("#/formularios", "Formulários", parts[0] === "formularios")}
+              {link("#/alimentos", "Alimentos", parts[0] === "alimentos")}
+              {link("#/equipe", "Equipe", parts[0] === "equipe")}
+              {profile.is_admin && link("#/admin", "Administração", parts[0] === "admin")}
+            </>
+          )}
           <a href="#/perfil" className={`ml-auto rounded-md px-3 py-1.5 text-sm ${parts[0] === "perfil" ? "bg-white/15 text-white" : "text-white/80 hover:text-white"}`}>{profile.nome ? profile.nome.split(" ")[0] : "Meu perfil"}</a>
           <button className="rounded-md px-2 py-1 text-sm text-white/80 hover:text-white" onClick={() => void supabase.auth.signOut()}>Sair</button>
         </div>
       </header>
       <DialogHost />
       <main className="mx-auto max-w-6xl px-4 py-6">
-        {parts[0] === "alimentos" ? <Foods />
-          : parts[0] === "perfil" ? <Perfil />
+        {parts[0] === "perfil" ? <Perfil />
+          : recepcao ? (
+            parts[0] === "pacientes" ? <RecepcaoPacientes />
+              : parts[0] === "r" && parts[1] ? <RecepcaoPaciente key={parts[1]} id={parts[1]} />
+              : <Agenda />
+          )
+          : parts[0] === "alimentos" ? <Foods />
+          : parts[0] === "agenda" ? <Agenda />
+          : parts[0] === "equipe" ? <Equipe />
           : parts[0] === "admin" && profile.is_admin ? <Admin />
           : parts[0] === "formularios" ? <Forms key={parts[1] ?? "lista"} id={parts[1] ?? null} />
           : parts[0] === "p" && parts[1] ? <PatientPage key={parts[1]} id={parts[1]} tab={parts[2] ?? "anamnese"} />

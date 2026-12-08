@@ -53,11 +53,18 @@ export default function Perfil() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-brand">Meu perfil</h1>
-          <p className="text-sm text-slate-500">Estes dados e a sua logo saem no plano alimentar impresso e no link dos questionários.</p>
+          {profile.papel === "nutri" && <p className="text-sm text-slate-500">Estes dados e a sua logo saem no plano alimentar impresso e no link dos questionários.</p>}
         </div>
         <Saved status={status} />
       </div>
 
+      {profile.papel === "recepcao" ? (
+        <section className="card max-w-xl space-y-3">
+          <h2 className="h2">Seus dados</h2>
+          <Field label="Nome"><input className="inp" value={profile.nome} onChange={(e) => set({ nome: e.target.value })} /></Field>
+          <p className="text-xs text-slate-500">Conta de recepção: {profile.email}</p>
+        </section>
+      ) : (<>
       <section className="card">
         <h2 className="h2">Prévia do cabeçalho</h2>
         <CabecalhoMarca marca={profile}>
@@ -99,6 +106,7 @@ export default function Perfil() {
           <p className="text-xs text-slate-500">Escolha uma cor em que a sua logo apareça bem; confira na prévia acima.</p>
         </section>
       </div>
+      </>)}
 
       <TrocarSenha />
     </div>

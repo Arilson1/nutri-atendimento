@@ -25,14 +25,16 @@ export default function Admin() {
   }
 
   if (!rows) return <p className="text-sm text-slate-500">Carregando…</p>;
-  const pendentes = rows.filter((r) => !r.aprovado);
+  const pendentes = rows.filter((r) => !r.aprovado && r.papel === "nutri");
+  const nomeDe = (id: string | null) => rows.find((r) => r.user_id === id)?.nome || "nutricionista";
   const linha = (p: Profile) => (
     <div key={p.user_id} className="flex flex-wrap items-center gap-3 border-b border-slate-100 py-3 last:border-0">
       <div className="min-w-0 flex-1">
-        <div className="font-semibold text-slate-900">{p.nome || <span className="text-slate-400">Sem nome</span>} {p.is_admin && <span className="ml-1 rounded bg-brand-light px-1.5 text-xs text-brand">admin</span>}</div>
+        <div className="font-semibold text-slate-900">{p.nome || <span className="text-slate-400">Sem nome</span>} {p.is_admin && <span className="ml-1 rounded bg-brand-light px-1.5 text-xs text-brand">admin</span>}
+          {p.papel === "recepcao" && <span className="ml-1 rounded bg-slate-100 px-1.5 text-xs text-slate-600">recepção de {nomeDe(p.nutri_id)}</span>}</div>
         <div className="text-sm text-slate-500">{p.email} · {[p.crn, `desde ${data(p.created_at)}`].filter(Boolean).join(" · ")}</div>
       </div>
-      {p.aprovado
+      {p.papel === "recepcao" ? null : p.aprovado
         ? p.user_id !== eu.user_id && <button className="btn-danger" onClick={() => void mudar(p, false)}>Bloquear</button>
         : <button className="btn" onClick={() => void mudar(p, true)}>Aprovar</button>}
     </div>
@@ -50,8 +52,9 @@ export default function Admin() {
         {pendentes.length === 0 ? <Empty>Nenhum cadastro pendente.</Empty> : pendentes.map(linha)}
       </section>
       <section className="card">
-        <h2 className="h2">Nutricionistas com acesso ({rows.length - pendentes.length})</h2>
+        <h2 className="h2">Com acesso ({rows.filter((r) => r.aprovado).length})</h2>
         {rows.filter((r) => r.aprovado).map(linha)}
+        <p className="mt-2 text-xs text-slate-500">A recepção é cadastrada e removida pela própria nutricionista, em Equipe. Bloquear uma nutricionista bloqueia também a recepção dela.</p>
       </section>
     </div>
   );

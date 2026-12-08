@@ -141,8 +141,37 @@ export interface Profile {
   cor: string;
   aprovado: boolean;
   is_admin: boolean;
+  papel: "nutri" | "recepcao";
+  /** Para a recepção: a nutri para quem ela trabalha. */
+  nutri_id: string | null;
   created_at: string;
 }
 
 /** O que sai no plano impresso e no link do paciente. */
 export type Marca = Pick<Profile, "nome" | "titulo" | "crn" | "logo_url" | "cor"> & { contato?: string };
+
+/** O que a recepção pode ver de um paciente. */
+export interface PacienteBasico {
+  id: string;
+  nome: string;
+  nascimento: string | null;
+  sexo: Sexo | null;
+  telefone: string | null;
+  email: string | null;
+  created_at: string;
+}
+
+export type StatusAgenda = "agendado" | "confirmado" | "realizado" | "faltou" | "cancelado";
+
+export interface Appointment {
+  id: string;
+  patient_id: string | null;
+  paciente_nome: string;
+  telefone: string | null;
+  inicio: string;
+  duracao_min: number;
+  tipo: string;
+  status: StatusAgenda;
+  obs: string | null;
+  created_at: string;
+}

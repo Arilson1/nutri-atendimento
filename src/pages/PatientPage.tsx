@@ -1,3 +1,4 @@
+import Questionarios from "../tabs/Questionarios";
 import { avisar, confirmar } from "../dialog";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
@@ -11,7 +12,7 @@ import Exames from "../tabs/Exames";
 import Recordatorio from "../tabs/Recordatorio";
 import Plano from "../tabs/Plano";
 
-const TABS = [["anamnese", "Anamnese"], ["avaliacao", "Avaliação"], ["exames", "Exames"], ["recordatorio", "Recordatório 24h"], ["plano", "Plano alimentar"]] as const;
+const TABS = [["anamnese", "Anamnese"], ["avaliacao", "Avaliação"], ["exames", "Exames"], ["recordatorio", "Recordatório 24h"], ["plano", "Plano alimentar"], ["questionarios", "Questionários"]] as const;
 
 export interface Metas { peso: number | null; altura: number | null; anos: number | null; tmb: number | null; get: number | null; kcal: number | null; proteina: number | null }
 
@@ -63,6 +64,7 @@ function Loaded({ initial, tab }: { initial: Patient; tab: string }) {
         : tab === "exames" ? <Exames patientId={p.id} />
         : tab === "recordatorio" ? <Recordatorio patientId={p.id} />
         : tab === "plano" ? <Plano p={p} metas={metas} />
+        : tab === "questionarios" ? <Questionarios p={p} />
         : <Anamnese p={p} set={set} onDelete={apagar} />}
     </div>
   );

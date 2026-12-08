@@ -1,3 +1,5 @@
+import Forms from "./pages/Forms";
+import PublicForm from "./pages/PublicForm";
 import { DialogHost } from "./dialog";
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -27,6 +29,8 @@ export default function App() {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // Link que o paciente recebe: abre sem login.
+  if (parts[0] === "f" && parts[1]) return <PublicForm token={parts[1]} />;
   if (session === undefined) return <p className="p-8 text-sm text-slate-500">Carregando…</p>;
   if (!session) return <Login />;
 
@@ -45,7 +49,8 @@ export default function App() {
               <span className="block text-[10px] uppercase tracking-[0.25em] text-accent/80">nutricionista</span>
             </span>
           </a>
-          {link("#/", "Pacientes", parts[0] !== "alimentos")}
+          {link("#/", "Pacientes", parts[0] !== "alimentos" && parts[0] !== "formularios")}
+          {link("#/formularios", "Formulários", parts[0] === "formularios")}
           {link("#/alimentos", "Alimentos", parts[0] === "alimentos")}
           <span className="ml-auto hidden text-xs text-white/70 sm:inline">{session.user.email}</span>
           <button className="rounded-md px-2 py-1 text-sm text-white/80 hover:text-white" onClick={() => void supabase.auth.signOut()}>Sair</button>
@@ -54,6 +59,7 @@ export default function App() {
       <DialogHost />
       <main className="mx-auto max-w-6xl px-4 py-6">
         {parts[0] === "alimentos" ? <Foods />
+          : parts[0] === "formularios" ? <Forms key={parts[1] ?? "lista"} id={parts[1] ?? null} />
           : parts[0] === "p" && parts[1] ? <PatientPage key={parts[1]} id={parts[1]} tab={parts[2] ?? "anamnese"} />
           : <Patients />}
       </main>

@@ -95,3 +95,37 @@ export interface MealPlan {
   refeicoes: Meal[];
   orientacoes: string | null;
 }
+
+export type TipoPergunta = "curta" | "longa" | "sim_nao" | "escolha" | "multipla" | "numero";
+
+export interface Pergunta {
+  id: string;
+  texto: string;
+  tipo: TipoPergunta;
+  /** Só para "escolha" e "multipla". */
+  opcoes: string[];
+  obrigatoria: boolean;
+}
+
+export interface FormTemplate {
+  id: string;
+  titulo: string;
+  descricao: string | null;
+  perguntas: Pergunta[];
+  created_at: string;
+}
+
+export type Resposta = string | string[];
+
+export interface FormRequest {
+  id: string;
+  patient_id: string;
+  form_id: string | null;
+  token: string;
+  titulo: string;
+  descricao: string | null;
+  perguntas: Pergunta[];
+  respostas: Record<string, Resposta> | null;
+  respondido_em: string | null;
+  created_at: string;
+}

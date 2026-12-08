@@ -49,15 +49,16 @@ function Loaded({ initial, tab }: { initial: Patient; tab: string }) {
   return (
     <div className="space-y-4">
       <div className={`flex flex-wrap items-center gap-3 ${tab === "plano" ? "print:hidden" : ""}`}>
-        <a href="#/" className="no-print text-sm text-brand hover:underline">← Pacientes</a>
-        <h1 className="text-2xl font-bold text-brand">{p.nome || "Sem nome"}</h1>
+        <div className="w-full"><a href="#/" className="no-print text-sm font-medium text-slate-500 hover:text-brand">← Pacientes</a></div>
+        <span aria-hidden className="no-print flex h-11 w-11 items-center justify-center rounded-full bg-brand-light text-base font-semibold text-brand">{(p.nome || "?").trim().charAt(0).toUpperCase()}</span>
+        <h1 className="titulo">{p.nome || "Sem nome"}</h1>
         <span className="text-sm text-slate-500">{[metas.anos != null ? `${metas.anos} anos` : null, p.sexo].filter(Boolean).join(" · ")}</span>
         <span className="ml-auto"><Saved status={status} /></span>
       </div>
-      <nav className="no-print flex gap-1 overflow-x-auto border-b border-slate-300" aria-label="Seções do paciente">
+      <nav className="no-print -mx-4 flex gap-1 overflow-x-auto border-b border-slate-200 px-4 sm:mx-0 sm:px-0" aria-label="Seções do paciente">
         {TABS.map(([k, t]) => (
           <a key={k} href={`#/p/${p.id}/${k}`} aria-current={tab === k ? "page" : undefined}
-            className={`whitespace-nowrap rounded-t-md px-3 py-2 text-sm font-medium ${tab === k ? "bg-brand text-white" : "text-slate-600 hover:bg-white"}`}>{t}</a>
+            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition ${tab === k ? "border-brand text-brand" : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800"}`}>{t}</a>
         ))}
       </nav>
       {tab === "avaliacao" ? <Avaliacao p={p} set={set} av={av} metas={metas} />

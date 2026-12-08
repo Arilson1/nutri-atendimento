@@ -13,7 +13,7 @@ export function RecepcaoPacientes() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-bold text-brand">Pacientes</h1>
+        <h1 className="titulo">Pacientes</h1>
         <a className="btn" href="#/r/novo">+ Novo paciente</a>
       </div>
       {erro && <p className="text-sm text-red-700" role="alert">{erro}</p>}
@@ -125,7 +125,7 @@ function Cadastro({ p }: { p: PacienteBasico | null }) {
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <a href="#/pacientes" className="text-sm text-brand hover:underline">← Pacientes</a>
-        <h1 className="text-2xl font-bold text-brand">{p ? p.nome : "Novo paciente"}</h1>
+        <h1 className="titulo">{p ? p.nome : "Novo paciente"}</h1>
       </div>
       <form onSubmit={salvar} className="card space-y-3">
         <h2 className="h2">Dados de cadastro</h2>

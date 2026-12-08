@@ -26,11 +26,11 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={submit} className="card w-full max-w-sm overflow-hidden p-0">
-        <div className="flex flex-col items-center gap-2 bg-brand px-6 py-7"><Icone className="h-16 w-16" /><span className="text-xl font-semibold text-accent">{SISTEMA}</span></div>
-        <div className="p-5">
-        <h1 className="text-lg font-bold text-brand">{modo === "entrar" ? "Entrar" : "Criar conta"}</h1>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[radial-gradient(ellipse_at_top,rgb(var(--brand-light)),transparent_60%)] p-4">
+      <div className="mb-6 flex flex-col items-center gap-3"><Icone className="h-14 w-14 drop-shadow-sm" /><span className="text-lg font-semibold tracking-tight text-slate-900">{SISTEMA}</span></div>
+      <form onSubmit={submit} className="card w-full max-w-sm p-0 shadow-lg shadow-brand/5">
+        <div className="p-6">
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900">{modo === "entrar" ? "Entrar" : "Criar conta"}</h1>
         <p className="mb-4 text-sm text-slate-500">{modo === "entrar" ? "Entre para ver os seus pacientes." : "Crie a sua conta de nutricionista. O acesso é liberado depois de aprovado."}</p>
         <label className="mb-3 block"><span className="lbl">E-mail</span>
           <input className="inp" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -49,8 +49,8 @@ export default function Login() {
           </span>
         </div>
         {msg && <p className={`mb-3 text-sm ${msg.erro ? "text-red-700" : "text-emerald-700"}`} role="alert">{msg.texto}</p>}
-        <button className="btn w-full" disabled={busy}>{modo === "entrar" ? "Entrar" : "Criar conta"}</button>
-        <button type="button" className="mt-3 w-full text-center text-sm text-brand hover:underline" onClick={() => { setModo(modo === "entrar" ? "criar" : "entrar"); setMsg(null); }}>
+        <button className="btn w-full py-2.5" disabled={busy}>{modo === "entrar" ? "Entrar" : "Criar conta"}</button>
+        <button type="button" className="mt-4 w-full text-center text-sm font-medium text-brand hover:underline" onClick={() => { setModo(modo === "entrar" ? "criar" : "entrar"); setMsg(null); }}>
           {modo === "entrar" ? "Ainda não tenho conta" : "Já tenho conta"}
         </button>
         </div>

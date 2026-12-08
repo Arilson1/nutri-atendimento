@@ -43,7 +43,7 @@ export default function Admin() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-brand">Administração</h1>
+        <h1 className="titulo">Administração</h1>
         <p className="text-sm text-slate-500">Quem cria conta pelo site só acessa depois de aprovado aqui. Você vê apenas os dados de cadastro: os pacientes de cada nutricionista continuam privados.</p>
       </div>
       {erro && <p className="text-sm text-red-700" role="alert">{erro}</p>}

@@ -1,11 +1,13 @@
 /** @type {import('tailwindcss').Config} */
+const v = (n) => `rgb(var(--${n}) / <alpha-value>)`;
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"] },
       colors: {
-        brand: { DEFAULT: "#5C4A45", dark: "#463733", light: "#EBE2DC", soft: "#F7F3EF" },
-        accent: "#D4B26A",
+        brand: { DEFAULT: v("brand"), dark: v("brand-dark"), light: v("brand-light"), soft: v("brand-soft") },
+        accent: v("accent"),
       },
     },
   },

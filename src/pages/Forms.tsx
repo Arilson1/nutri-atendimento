@@ -83,7 +83,7 @@ export default function Forms({ id }: { id: string | null }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-brand">Formulários de pré-consulta</h1>
+          <h1 className="titulo">Formulários de pré-consulta</h1>
           <p className="text-sm text-slate-500">Crie modelos de perguntas e envie o link para o paciente responder antes da consulta (pela ficha do paciente, aba Questionários).</p>
         </div>
         <div className="flex gap-2">

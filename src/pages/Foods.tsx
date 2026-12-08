@@ -50,7 +50,7 @@ export default function Foods() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-brand">Tabela de alimentos</h1>
+          <h1 className="titulo">Tabela de alimentos</h1>
           <p className="text-sm text-slate-500">Valores por 100 g. As kcal são calculadas pelos macros (4 / 4 / 9). Confira com a TACO ou o rótulo.</p>
         </div>
         <div className="flex gap-2">

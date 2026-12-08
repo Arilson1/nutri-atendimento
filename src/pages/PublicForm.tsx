@@ -1,3 +1,4 @@
+import { aplicarTema } from "../lib/tema";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { faltando } from "../lib/forms";
@@ -70,6 +71,8 @@ export default function PublicForm({ token }: { token: string }) {
     else { setFim(true); try { localStorage.removeItem(chave); } catch { /* idem */ } window.scrollTo({ top: 0 }); }
   }
 
+  useEffect(() => { if (dados?.marca.cor) aplicarTema(dados.marca.cor); }, [dados?.marca.cor]);
+
   const faltam = dados && tentou ? new Set(faltando(dados.perguntas, resp).map((q) => q.id)) : new Set<string>();
   const msg = (titulo: string, texto: string) => (
     <div className="card mx-auto max-w-lg text-center"><h1 className="text-xl font-bold text-brand">{titulo}</h1><p className="mt-2 text-slate-600">{texto}</p></div>
@@ -77,7 +80,7 @@ export default function PublicForm({ token }: { token: string }) {
 
   return (
     <div className="min-h-screen pb-12">
-      <header className="border-b-4 border-accent">
+      <header>
         {dados ? <div className="[&>div]:rounded-none"><CabecalhoMarca marca={dados.marca} grande /></div> : <div className="h-36 bg-brand" />}
       </header>
       <main className="mx-auto max-w-2xl px-4 py-6">
@@ -89,7 +92,7 @@ export default function PublicForm({ token }: { token: string }) {
             <form onSubmit={enviar} noValidate className="space-y-4">
               <div className="card">
                 <p className="text-sm text-slate-500">Olá, {dados.paciente}!</p>
-                <h1 className="text-2xl font-bold text-brand">{dados.titulo}</h1>
+                <h1 className="titulo">{dados.titulo}</h1>
                 {dados.descricao && <p className="mt-2 whitespace-pre-wrap text-slate-700">{dados.descricao}</p>}
                 <p className="mt-3 text-xs text-slate-500">Perguntas com <span className="text-red-700">*</span> são obrigatórias. Suas respostas ficam salvas neste aparelho até você enviar.</p>
               </div>

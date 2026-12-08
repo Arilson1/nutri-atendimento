@@ -51,7 +51,7 @@ export default function Equipe() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-brand">Equipe</h1>
+        <h1 className="titulo">Equipe</h1>
         <p className="text-sm text-slate-500">A recepção cadastra pacientes, cuida da agenda e envia os links dos questionários. Ela não vê anamnese, avaliações, exames, planos nem as respostas.</p>
       </div>
 

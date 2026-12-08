@@ -35,11 +35,11 @@ export function DialogHost() {
   return (
     <dialog
       ref={ref} aria-labelledby="dlg-titulo"
-      className="w-[calc(100%-2rem)] max-w-sm rounded-2xl border-0 p-0 shadow-2xl backdrop:bg-brand-dark/50 backdrop:backdrop-blur-[2px]"
+      className="w-[calc(100%-2rem)] max-w-sm rounded-2xl border-0 p-0 shadow-2xl backdrop:bg-slate-900/40 backdrop:backdrop-blur-[2px]"
       onCancel={(e) => { e.preventDefault(); fechar(false); }}
       onClick={(e) => { if (e.target === ref.current) fechar(false); }}
     >
-      <div className="border-t-4 border-accent p-5">
+      <div className="p-6">
         <div className="flex items-start gap-3">
           <span aria-hidden className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold ${pedido.aviso ? "bg-brand-light text-brand" : "bg-red-100 text-red-700"}`}>!</span>
           <div>
@@ -50,7 +50,7 @@ export function DialogHost() {
         <div className="mt-5 flex justify-end gap-2">
           {!pedido.aviso && <button className="btn-ghost" autoFocus onClick={() => fechar(false)}>Cancelar</button>}
           <button
-            className={pedido.aviso ? "btn" : "inline-flex items-center justify-center rounded-md bg-red-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-800"}
+            className={pedido.aviso ? "btn" : "inline-flex items-center justify-center rounded-lg bg-red-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700"}
             autoFocus={pedido.aviso} onClick={() => fechar(true)}
           >
             {pedido.confirmar ?? "Apagar"}

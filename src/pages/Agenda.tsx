@@ -54,7 +54,7 @@ function FormAgendamento({ inicial, todos, onSalvo, onCancelar }: { inicial: Ras
   }
 
   return (
-    <form onSubmit={salvar} className="card space-y-3 border-t-4 border-t-accent">
+    <form onSubmit={salvar} className="card space-y-3 ring-1 ring-brand/20">
       <h2 className="h2">{r.id ? "Editar agendamento" : "Novo agendamento"}</h2>
       <datalist id="agenda-pacientes">{pacientes.rows.map((p) => <option key={p.id} value={p.nome} />)}</datalist>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -131,7 +131,7 @@ export default function Agenda() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-bold text-brand">Agenda</h1>
+        <h1 className="titulo">Agenda</h1>
         <div className="flex flex-wrap items-center gap-2">
           <button className="btn-ghost" aria-label="Semana anterior" onClick={() => setDia(somaDias(dia, -7))}>‹</button>
           <button className="btn-ghost" onClick={() => setDia(new Date())}>Hoje</button>
@@ -147,9 +147,9 @@ export default function Agenda() {
           const sel = mesmoDia(d, dia);
           return (
             <button key={iso(d)} onClick={() => setDia(d)} aria-pressed={sel}
-              className={`rounded-lg border px-1 py-2 text-center ${sel ? "border-brand bg-brand text-white" : mesmoDia(d, hoje) ? "border-accent bg-white" : "border-slate-200 bg-white hover:bg-slate-50"}`}>
+              className={`rounded-xl border px-1 py-2.5 text-center transition ${sel ? "border-brand bg-brand text-white shadow-sm" : mesmoDia(d, hoje) ? "border-brand/40 bg-white text-brand" : "border-slate-200 bg-white hover:border-slate-300"}`}>
               <div className={`text-xs ${sel ? "text-white/80" : "text-slate-500"}`}>{DIAS[d.getDay()]}</div>
-              <div className="text-lg font-bold leading-tight">{d.getDate()}</div>
+              <div className="text-lg font-semibold leading-tight">{d.getDate()}</div>
               <div className={`text-xs ${sel ? "text-white/90" : n ? "text-brand" : "text-slate-400"}`}>{n ? <>{n}<span className="hidden sm:inline"> consulta{n > 1 ? "s" : ""}</span></> : <span className="hidden sm:inline">livre</span>}&nbsp;</div>
             </button>
           );
@@ -170,9 +170,9 @@ export default function Agenda() {
                 const st = STATUS.find((s) => s.v === a.status) ?? STATUS[0];
                 const msg = `Olá, ${a.paciente_nome.split(" ")[0]}! Passando para confirmar sua consulta${profile.papel === "nutri" && profile.nome ? ` com ${profile.nome}` : ""} em ${ini.toLocaleDateString("pt-BR")} às ${hora(ini)}. Podemos confirmar?`;
                 return (
-                  <div key={a.id} className={`card flex flex-wrap items-center gap-3 py-3 ${a.status === "cancelado" ? "opacity-60" : ""}`}>
+                  <div key={a.id} className={`card flex flex-wrap items-center gap-3 border-l-4 border-l-brand py-3.5 ${a.status === "cancelado" ? "opacity-60" : ""}`}>
                     <div className="w-24 shrink-0">
-                      <div className="text-lg font-bold tabular-nums text-brand">{hora(ini)}</div>
+                      <div className="text-lg font-semibold tabular-nums text-slate-900">{hora(ini)}</div>
                       <div className="text-xs text-slate-500">até {hora(fim(a))}</div>
                     </div>
                     <div className="min-w-[10rem] flex-1">

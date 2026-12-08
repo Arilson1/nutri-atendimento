@@ -21,9 +21,9 @@ export default function Patients() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-bold text-brand">Pacientes</h1>
-        <form onSubmit={criar} className="flex gap-2">
-          <input className="inp w-64" placeholder="Nome do novo paciente" aria-label="Nome do novo paciente" value={nome} onChange={(e) => setNome(e.target.value)} />
+        <div><h1 className="titulo">Pacientes</h1>{rows.length > 0 && <p className="sub">{rows.length} paciente{rows.length > 1 ? "s" : ""}</p>}</div>
+        <form onSubmit={criar} className="flex w-full gap-2 sm:w-auto">
+          <input className="inp sm:w-64" placeholder="Nome do novo paciente" aria-label="Nome do novo paciente" value={nome} onChange={(e) => setNome(e.target.value)} />
           <button className="btn whitespace-nowrap">+ Novo paciente</button>
         </form>
       </div>
@@ -34,10 +34,13 @@ export default function Patients() {
         : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {lista.map((p) => (
-              <a key={p.id} href={`#/p/${p.id}/anamnese`} className="card transition hover:border-brand hover:shadow">
-                <div className="font-semibold text-slate-900">{p.nome}</div>
-                <div className="text-sm text-slate-500">
+              <a key={p.id} href={`#/p/${p.id}/anamnese`} className="card group flex items-center gap-3 p-4 transition hover:-translate-y-px hover:border-brand/40 hover:shadow-md">
+                <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-light font-semibold text-brand">{p.nome.trim().charAt(0).toUpperCase()}</span>
+                <div className="min-w-0">
+                <div className="truncate font-semibold text-slate-900 group-hover:text-brand">{p.nome}</div>
+                <div className="truncate text-sm text-slate-500">
                   {[idade(p.nascimento) != null ? `${idade(p.nascimento)} anos` : null, p.sexo, p.telefone].filter(Boolean).join(" · ") || "Cadastro incompleto"}
+                </div>
                 </div>
               </a>
             ))}

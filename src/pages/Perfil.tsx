@@ -52,7 +52,7 @@ export default function Perfil() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-brand">Meu perfil</h1>
+          <h1 className="titulo">Meu perfil</h1>
           {profile.papel === "nutri" && <p className="text-sm text-slate-500">Estes dados e a sua logo saem no plano alimentar impresso e no link dos questionários.</p>}
         </div>
         <Saved status={status} />
@@ -94,7 +94,7 @@ export default function Perfil() {
           </div>
           {erroLogo && <p className="text-sm text-red-700" role="alert">{erroLogo}</p>}
           <p className="text-xs text-slate-500">PNG com fundo transparente fica melhor. Até 2 MB.</p>
-          <Field label="Cor do cabeçalho">
+          <Field label="Cor do sistema">
             <div className="flex flex-wrap items-center gap-2">
               {CORES.map((c) => (
                 <button key={c} aria-label={`Cor ${c}`} aria-pressed={profile.cor.toLowerCase() === c.toLowerCase()} onClick={() => set({ cor: c })}
@@ -103,7 +103,7 @@ export default function Perfil() {
               <input type="color" aria-label="Outra cor" className="h-8 w-10 cursor-pointer rounded border border-slate-300" value={profile.cor} onChange={(e) => set({ cor: e.target.value })} />
             </div>
           </Field>
-          <p className="text-xs text-slate-500">Escolha uma cor em que a sua logo apareça bem; confira na prévia acima.</p>
+          <p className="text-xs text-slate-500">A cor vale para o sistema todo (menu, botões, agenda), para a sua recepção, para o plano impresso e para o link dos questionários. Escolha uma em que a sua logo apareça bem; confira na prévia acima.</p>
         </section>
       </div>
       </>)}

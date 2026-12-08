@@ -99,6 +99,41 @@ export default function Perfil() {
           <p className="text-xs text-slate-500">Escolha uma cor em que a sua logo apareça bem; confira na prévia acima.</p>
         </section>
       </div>
+
+      <TrocarSenha />
     </div>
+  );
+}
+
+function TrocarSenha() {
+  const [nova, setNova] = useState("");
+  const [repete, setRepete] = useState("");
+  const [ver, setVer] = useState(false);
+  const [msg, setMsg] = useState<{ erro: boolean; texto: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function salvar(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg(null);
+    if (nova.length < 8) { setMsg({ erro: true, texto: "A senha precisa ter pelo menos 8 caracteres." }); return; }
+    if (nova !== repete) { setMsg({ erro: true, texto: "As duas senhas não são iguais." }); return; }
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ password: nova });
+    setBusy(false);
+    if (error) setMsg({ erro: true, texto: error.message.includes("different from the old") ? "A nova senha precisa ser diferente da atual." : error.message.includes("weak") || error.message.includes("pwned") ? "Essa senha é fraca ou já apareceu em vazamentos. Escolha outra." : "Não foi possível trocar a senha. Tente de novo." });
+    else { setNova(""); setRepete(""); setMsg({ erro: false, texto: "Senha alterada." }); }
+  }
+
+  return (
+    <form onSubmit={salvar} className="card max-w-xl space-y-3">
+      <h2 className="h2">Trocar senha</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Nova senha"><input className="inp" type={ver ? "text" : "password"} autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} /></Field>
+        <Field label="Repita a nova senha"><input className="inp" type={ver ? "text" : "password"} autoComplete="new-password" value={repete} onChange={(e) => setRepete(e.target.value)} /></Field>
+      </div>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={ver} onChange={(e) => setVer(e.target.checked)} /> Mostrar senhas</label>
+      {msg && <p className={`text-sm ${msg.erro ? "text-red-700" : "text-emerald-700"}`} role="alert">{msg.texto}</p>}
+      <button className="btn" disabled={busy || !nova}>{busy ? "Salvando…" : "Trocar senha"}</button>
+    </form>
   );
 }

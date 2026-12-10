@@ -30,7 +30,7 @@ export default function PatientPage({ id, tab }: { id: string; tab: string }) {
     void supabase.from("patients").select("*").eq("id", id).maybeSingle().then(({ data }) => setPatient((data as Patient) ?? null));
   }, [id]);
   if (patient === undefined) return <p className="text-sm text-slate-500">Carregando…</p>;
-  if (patient === null) return <p className="text-sm text-slate-600">Paciente não encontrado. <a className="text-brand underline" href="#/">Voltar</a></p>;
+  if (patient === null) return <p className="text-sm text-slate-600">Paciente não encontrado. <a className="text-brand underline" href="#/pacientes">Voltar</a></p>;
   return <Loaded initial={patient} tab={tab} />;
 }
 
@@ -43,13 +43,13 @@ function Loaded({ initial, tab }: { initial: Patient; tab: string }) {
     if (!(await confirmar({ titulo: `Apagar ${p.nome || "este paciente"}?`, texto: "Todas as avaliações, exames, recordatórios e planos alimentares deste paciente também serão apagados. Não dá para desfazer.", confirmar: "Apagar paciente" }))) return;
     const { error } = await supabase.from("patients").delete().eq("id", p.id);
     if (error) void avisar("Não foi possível apagar o paciente", error.message);
-    else window.location.hash = "#/";
+    else window.location.hash = "#/pacientes";
   }
 
   return (
     <div className="space-y-4">
       <div className={`flex flex-wrap items-center gap-3 ${tab === "plano" ? "print:hidden" : ""}`}>
-        <div className="w-full"><a href="#/" className="no-print text-sm font-medium text-slate-500 hover:text-brand">← Pacientes</a></div>
+        <div className="w-full"><a href="#/pacientes" className="no-print text-sm font-medium text-slate-500 hover:text-brand">← Pacientes</a></div>
         <span aria-hidden className="no-print flex h-11 w-11 items-center justify-center rounded-full bg-brand-light text-base font-semibold text-brand">{(p.nome || "?").trim().charAt(0).toUpperCase()}</span>
         <h1 className="titulo">{p.nome || "Sem nome"}</h1>
         <span className="text-sm text-slate-500">{[metas.anos != null ? `${metas.anos} anos` : null, p.sexo].filter(Boolean).join(" · ")}</span>

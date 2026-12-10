@@ -175,3 +175,29 @@ export interface Appointment {
   obs: string | null;
   created_at: string;
 }
+
+/** Campos do cartão de visita que aparecem na página pública. */
+export interface CartaoDados {
+  nome: string;
+  titulo: string;
+  crn: string;
+  foto_url: string | null;
+  bio: string;
+  whatsapp: string;
+  telefone: string;
+  email: string;
+  instagram: string;
+  site: string;
+  endereco_consultorio: string;
+  link_agendamento: string;
+}
+
+/** Cartão de visita virtual da nutri (um por nutri). */
+export interface Cartao extends CartaoDados {
+  user_id: string;
+  endereco: string;
+  publicado: boolean;
+}
+
+/** O que a página pública recebe: o cartão mais a cor e a logo do perfil. */
+export type CartaoPublico = CartaoDados & { cor: string; logo_url: string | null };

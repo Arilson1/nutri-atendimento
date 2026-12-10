@@ -1,4 +1,6 @@
 import Agenda from "./pages/Agenda";
+import Cartao from "./pages/Cartao";
+import CartaoPublico from "./pages/CartaoPublico";
 import Equipe from "./pages/Equipe";
 import { RecepcaoPaciente, RecepcaoPacientes } from "./pages/Recepcao";
 import Perfil from "./pages/Perfil";
@@ -54,10 +56,12 @@ export default function App() {
     void supabase.rpc("cor_da_marca").then(({ data }) => setCorEquipe((data as string | null) ?? null));
   }, [profile?.papel, profile?.user_id]); // eslint-disable-line react-hooks/exhaustive-deps
   const cor = corPropria ?? corEquipe;
-  useEffect(() => { if (cor && parts[0] !== "f") aplicarTema(cor, true); }, [cor, parts[0]]);
+  useEffect(() => { if (cor && parts[0] !== "f" && parts[0] !== "c") aplicarTema(cor, true); }, [cor, parts[0]]);
 
   // Link que o paciente recebe: abre sem login.
   if (parts[0] === "f" && parts[1]) return <PublicForm token={parts[1]} />;
+  // Cartão de visita (tag NFC / QR code): também sem login.
+  if (parts[0] === "c" && parts[1]) return <CartaoPublico endereco={parts[1]} />;
   if (session === undefined) return <p className="p-8 text-sm text-slate-500">Carregando…</p>;
   if (!session) return <Login />;
   if (profile === undefined) return <p className="p-8 text-sm text-slate-500">Carregando…</p>;
@@ -67,10 +71,11 @@ export default function App() {
   const itens: [string, string, boolean][] = recepcao
     ? [["#/", "Agenda", !["pacientes", "r", "perfil"].includes(parts[0])], ["#/pacientes", "Pacientes", parts[0] === "pacientes" || parts[0] === "r"]]
     : [
-      ["#/", "Pacientes", parts[0] === undefined || parts[0] === "p"],
-      ["#/agenda", "Agenda", parts[0] === "agenda"],
+      ["#/", "Agenda", parts[0] === undefined || parts[0] === "agenda"],
+      ["#/pacientes", "Pacientes", parts[0] === "pacientes" || parts[0] === "p"],
       ["#/formularios", "Formulários", parts[0] === "formularios"],
       ["#/alimentos", "Alimentos", parts[0] === "alimentos"],
+      ["#/cartao", "Cartão", parts[0] === "cartao"],
       ["#/equipe", "Equipe", parts[0] === "equipe"],
       ...(profile.is_admin ? [["#/admin", "Administração", parts[0] === "admin"] as [string, string, boolean]] : []),
     ];
@@ -110,12 +115,13 @@ export default function App() {
               : <Agenda />
           )
           : parts[0] === "alimentos" ? <Foods />
-          : parts[0] === "agenda" ? <Agenda />
+          : parts[0] === "pacientes" ? <Patients />
+          : parts[0] === "cartao" ? <Cartao />
           : parts[0] === "equipe" ? <Equipe />
           : parts[0] === "admin" && profile.is_admin ? <Admin />
           : parts[0] === "formularios" ? <Forms key={parts[1] ?? "lista"} id={parts[1] ?? null} />
           : parts[0] === "p" && parts[1] ? <PatientPage key={parts[1]} id={parts[1]} tab={parts[2] ?? "anamnese"} />
-          : <Patients />}
+          : <Agenda />}
       </main>
     </div>
     </ProfileContext.Provider>

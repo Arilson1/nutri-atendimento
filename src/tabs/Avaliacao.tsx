@@ -1,6 +1,7 @@
 import { confirmar } from "../dialog";
+import GraficoLinha from "../Grafico";
 import { useAutosave, type useList } from "../lib/hooks";
-import { classeIMC, dataBR, fmt, hojeISO, imc, pesoSaudavel } from "../lib/calc";
+import { classeIMC, fmt, hojeISO, imc, pesoSaudavel } from "../lib/calc";
 import { FATORES } from "../lib/defaults";
 import type { Assessment, Patient } from "../lib/types";
 import type { Metas } from "../pages/PatientPage";
@@ -31,29 +32,6 @@ function Row({ a, n, pesoInicial, onLocal, onDelete }: { a: Assessment; n: numbe
       <td className="td"><input className="inp min-w-[10rem]" aria-label="Observações" value={doc.obs ?? ""} onChange={(e) => set({ obs: e.target.value })} /></td>
       <td className="td"><button className="btn-danger" aria-label={`Apagar consulta ${n}`} onClick={async () => { if (await confirmar({ titulo: `Apagar a consulta ${n}?`, texto: "Peso, medidas e observações desta consulta serão apagados. Não dá para desfazer." })) onDelete(); }}>✕</button></td>
     </tr>
-  );
-}
-
-function Grafico({ pontos }: { pontos: { data: string; peso: number }[] }) {
-  if (pontos.length < 2) return <p className="text-sm text-slate-500">O gráfico aparece a partir de duas consultas com peso.</p>;
-  const W = 520, H = 180, px = 40, py = 20;
-  const ys = pontos.map((p) => p.peso), lo = Math.min(...ys) - 1, hi = Math.max(...ys) + 1;
-  const x = (i: number) => px + (i * (W - 2 * px)) / (pontos.length - 1);
-  const y = (v: number) => H - py - ((v - lo) * (H - 2 * py)) / (hi - lo);
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-xl" role="img" aria-label="Evolução do peso por consulta">
-      {[lo, (lo + hi) / 2, hi].map((v) => (
-        <g key={v}><line x1={px} x2={W - px} y1={y(v)} y2={y(v)} stroke="#e2e8f0" /><text x={px - 6} y={y(v) + 4} textAnchor="end" fontSize="10" fill="#64748b">{fmt(v)}</text></g>
-      ))}
-      <polyline fill="none" stroke="rgb(var(--brand))" strokeWidth="2.5" points={pontos.map((p, i) => `${x(i)},${y(p.peso)}`).join(" ")} />
-      {pontos.map((p, i) => (
-        <g key={i}>
-          <circle cx={x(i)} cy={y(p.peso)} r="4" fill="#fff" stroke="rgb(var(--brand))" strokeWidth="1.5" />
-          <text x={x(i)} y={y(p.peso) - 8} textAnchor="middle" fontSize="10" fill="#0f172a">{fmt(p.peso)}</text>
-          <text x={x(i)} y={H - 4} textAnchor="middle" fontSize="9" fill="#64748b">{dataBR(p.data).slice(0, 5)}</text>
-        </g>
-      ))}
-    </svg>
   );
 }
 
@@ -111,7 +89,15 @@ export default function Avaliacao({ p, set, av, metas }: {
         </section>
         <section className="card">
           <h2 className="h2">Evolução do peso</h2>
-          <Grafico pontos={rows.filter((a) => a.peso != null).map((a) => ({ data: a.data, peso: a.peso as number }))} />
+          {(() => {
+            const pts = rows.filter((a) => a.peso != null).map((a) => ({ data: a.data, v: a.peso as number }));
+            return pts.length < 2 ? <p className="text-sm text-slate-500">O gráfico aparece a partir de duas consultas com peso.</p> : (
+              <>
+                <GraficoLinha titulo="Evolução do peso" pontos={pts} unidade=" kg" faixa={faixa} />
+                {faixa && <p className="mt-1 flex items-center gap-1 text-xs text-slate-500"><span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-500/20" /> peso saudável: {fmt(faixa.min)} a {fmt(faixa.max)} kg · mais gráficos na aba <a className="font-medium text-brand hover:underline" href={`#/p/${p.id}/evolucao`}>Evolução</a></p>}
+              </>
+            );
+          })()}
         </section>
       </div>
     </div>

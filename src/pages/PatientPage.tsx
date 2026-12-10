@@ -9,10 +9,11 @@ import { Saved } from "../ui";
 import Anamnese from "../tabs/Anamnese";
 import Avaliacao from "../tabs/Avaliacao";
 import Exames from "../tabs/Exames";
+import Evolucao from "../tabs/Evolucao";
 import Recordatorio from "../tabs/Recordatorio";
 import Plano from "../tabs/Plano";
 
-const TABS = [["anamnese", "Anamnese"], ["avaliacao", "Avaliação"], ["exames", "Exames"], ["recordatorio", "Recordatório 24h"], ["plano", "Plano alimentar"], ["questionarios", "Questionários"]] as const;
+const TABS = [["anamnese", "Anamnese"], ["avaliacao", "Avaliação"], ["evolucao", "Evolução"], ["exames", "Exames"], ["recordatorio", "Recordatório 24h"], ["plano", "Plano alimentar"], ["questionarios", "Questionários"]] as const;
 
 export interface Metas { peso: number | null; altura: number | null; anos: number | null; tmb: number | null; get: number | null; kcal: number | null; proteina: number | null }
 
@@ -48,7 +49,7 @@ function Loaded({ initial, tab }: { initial: Patient; tab: string }) {
 
   return (
     <div className="space-y-4">
-      <div className={`flex flex-wrap items-center gap-3 ${tab === "plano" ? "print:hidden" : ""}`}>
+      <div className={`flex flex-wrap items-center gap-3 ${tab === "plano" || tab === "evolucao" ? "print:hidden" : ""}`}>
         <div className="w-full"><a href="#/pacientes" className="no-print text-sm font-medium text-slate-500 hover:text-brand">← Pacientes</a></div>
         <span aria-hidden className="no-print flex h-11 w-11 items-center justify-center rounded-full bg-brand-light text-base font-semibold text-brand">{(p.nome || "?").trim().charAt(0).toUpperCase()}</span>
         <h1 className="titulo">{p.nome || "Sem nome"}</h1>
@@ -62,6 +63,7 @@ function Loaded({ initial, tab }: { initial: Patient; tab: string }) {
         ))}
       </nav>
       {tab === "avaliacao" ? <Avaliacao p={p} set={set} av={av} metas={metas} />
+        : tab === "evolucao" ? <Evolucao p={p} av={av} />
         : tab === "exames" ? <Exames patientId={p.id} />
         : tab === "recordatorio" ? <Recordatorio patientId={p.id} />
         : tab === "plano" ? <Plano p={p} metas={metas} />
